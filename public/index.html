@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DocVault — Manajemen Dokumen Organisasi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="/main.css" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ══ LANDING PAGE ══════════════════════════════════════════════════════════════ -->
+<section id="landing" class="landing-section">
+  <div class="landing-bg">
+    <div class="gradient-overlay"></div>
+  </div>
+  <div class="landing-content">
+    <div class="hero-section">
+      <div class="hero-logo">
+        <i class="bi bi-shield-check"></i>
+        <span>DocVault</span>
+      </div>
+      <h1 class="hero-title">Sistem Manajemen Dokumen Organisasi</h1>
+      <p class="hero-desc">
+        Kelola dokumen SAKIP, SPIP, SAI, dan ELBAND dengan aman, terorganisir, dan modern.
+        Upload, cari, dan unduh dokumen dengan mudah melalui dashboard profesional.
+      </p>
+      <button class="btn-hero" onclick="showLogin()">Login ke Dashboard</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LOGIN PAGE ════════════════════════════════════════════════════════════════ -->
+<section id="login" class="login-section" style="display:none;">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <i class="bi bi-shield-check login-icon"></i>
+        <h2>Login DocVault</h2>
+        <p>Masukkan kredensial Anda untuk mengakses dashboard</p>
+      </div>
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" required placeholder="Masukkan username">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Masukkan password">
+        </div>
+        <button type="submit" class="btn-login">Login</button>
+      </form>
+      <div class="login-footer">
+        <p>Default: admin / admin123</p>
+        <button class="btn-back" onclick="showLanding()">← Kembali ke Beranda</button>
+      </div>
+      <div id="loginAlert" class="alert-box" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DASHBOARD ════════════════════════════════════════════════════════════════ -->
+<section id="dashboard" style="display:none;">
+
+<!-- ══ TOPBAR ══════════════════════════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="logo-mark"><i class="bi bi-shield-check"></i></div>
+  <div class="logo-text">Doc<span>Vault</span></div>
+  <div class="logo-sub">Sistem Manajemen Dokumen Organisasi</div>
+  <div class="topbar-right">
+    <span class="user-info" id="userInfo"></span>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+    <span class="topbar-clock" id="clock"></span>
+    <span class="topbar-badge">v1.0.0</span>
+  </div>
+</header>
+
+<!-- ══ LAYOUT ══════════════════════════════════════════════════════════════ -->
+<div class="app-layout">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <!-- Upload Form -->
+    <div class="sec-label">Upload Dokumen</div>
+    <div class="upload-card">
+      <div class="upload-card-title">
+        <i class="bi bi-cloud-arrow-up icon"></i> Unggah Dokumen Baru
+      </div>
+
+      <!-- Drop zone -->
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx"/>
+        <span class="drop-icon"><i class="bi bi-file-earmark-arrow-up"></i></span>
+        <div class="drop-hint">Klik atau <strong>drag & drop</strong> file<br>PDF · Word · Excel</div>
+        <div class="drop-selected" id="dropSelected"></div>
+      </div>
+
+      <!-- Nama Dokumen -->
+      <div class="form-group">
+        <label class="form-label-xs" for="namaDok">Nama Dokumen <span style="color:var(--red)">*</span></label>
+        <input type="text" id="namaDok" class="form-input"
+               placeholder="Contoh: Laporan SAKIP Triwulan I 2025"
+               maxlength="255"/>
+      </div>
+
+      <!-- Kategori -->
+      <div class="form-group">
+        <label class="form-label-xs" for="kategoriSel">Kategori <span style="color:var(--red)">*</span></label>
+        <select id="kategoriSel" class="form-select">
+          <option value="SAKIP">📋 SAKIP</option>
+          <option value="SPIP">🛡 SPIP</option>
+          <option value="SAI">📊 SAI</option>
+          <option value="ELBAND">📁 ELBAND</option>
+        </select>
+      </div>
+
+      <!-- Upload button -->
+      <button class="btn-upload" id="uploadBtn" onclick="doUpload()">
+        <i class="bi bi-cloud-arrow-up"></i> Upload Dokumen
+      </button>
+
+      <!-- Progress -->
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert-box" id="alertBox">
+        <i class="bi bi-info-circle"></i>
+        <span id="alertMsg"></span>
+      </div>
+    </div>
+
+    <!-- Delete Token -->
+    <div class="sec-label" style="margin-top:1.5rem">Keamanan</div>
+    <div class="upload-card">
+      <div class="upload-card-title" style="font-size:.8rem">
+        <i class="bi bi-key icon"></i> Delete Token
+      </div>
+      <label class="form-label-xs" for="tokenInput">Token diperlukan untuk menghapus file</label>
+      <input type="password" id="tokenInput" class="form-input"
+             placeholder="Masukkan delete token..."/>
+      <p style="font-size:.68rem;color:var(--muted);margin-top:.4rem;font-style:italic">
+        Default: <code style="color:var(--amber)">rahasia-token-ganti-ini</code><br>
+        Ubah via <code>DELETE_TOKEN</code> di file <code>.env</code>
+      </p>
+    </div>
+
+    <!-- Stats -->
+    <div class="sec-label" style="margin-top:1.5rem">Statistik</div>
+    <div class="stats-grid">
+      <div class="stat-card SAKIP" id="stat_SAKIP">
+        <div class="stat-name">SAKIP</div>
+        <div class="stat-count">—</div>
+        <div class="stat-size">—</div>
+      </div>
+      <div class="stat-card SPIP" id="stat_SPIP">
+        <div class="stat-name">SPIP</div>
+        <div class="stat-count">—</div>
+        <div class="stat-size">—</div>
+      </div>
+      <div class="stat-card SAI" id="stat_SAI">
+        <div class="stat-name">SAI</div>
+        <div class="stat-count">—</div>
+        <div class="stat-size">—</div>
+      </div>
+      <div class="stat-card ELBAND" id="stat_ELBAND">
+        <div class="stat-name">ELBAND</div>
+        <div class="stat-count">—</div>
+        <div class="stat-size">—</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN ──────────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <div class="section-hdr">
+      <div>
+        <div class="section-hdr-title">Daftar Dokumen</div>
+      </div>
+      <span class="section-hdr-count" id="fileCount">0</span>
+      <div class="section-hdr-right">
+        <!-- placeholder -->
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-k="all"    onclick="setTab('all', this)">Semua</button>
+      <button class="tab" data-k="SAKIP"         onclick="setTab('SAKIP', this)">SAKIP</button>
+      <button class="tab" data-k="SPIP"          onclick="setTab('SPIP', this)">SPIP</button>
+      <button class="tab" data-k="SAI"           onclick="setTab('SAI', this)">SAI</button>
+      <button class="tab" data-k="ELBAND"        onclick="setTab('ELBAND', this)">ELBAND</button>
+    </div>
+
+    <!-- Search -->
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input"
+             placeholder="Cari nama dokumen atau file..."/>
+      <button class="btn-refresh" onclick="loadFiles()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+
+    <!-- File list -->
+    <div id="fileGrid">
+      <div class="table-wrap">
+        <div class="empty-state">
+          <span class="empty-icon">⏳</span>
+          <p>Memuat data...</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══ PDF PREVIEW MODAL ════════════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="pdfModal" onclick="if(event.target===this)closePreview()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <i class="bi bi-file-pdf" style="color:var(--red);font-size:1rem"></i>
+      <span class="modal-title" id="pdfTitle">Preview</span>
+      <a id="pdfDownloadBtn" class="btn-action download" href="#" style="margin-left:.5rem">
+        <i class="bi bi-download"></i>
+      </a>
+      <button class="modal-close" onclick="closePreview()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <iframe id="pdfFrame" title="PDF Preview"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="/main.js"></script>
+</body>
+</html>
